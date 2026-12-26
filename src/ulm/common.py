@@ -81,6 +81,34 @@ def stop_token_ids(tokenizer) -> list[int]:
     return ids
 
 
+END_CONFIDENCE = 0.02  # top-token probability below which a turn is ended (see end_of_turn_processor)
+
+
+def end_of_turn_processor(end_id: int, threshold: float = END_CONFIDENCE):
+    """Logits processor that ends the turn when the next-token distribution collapses.
+
+    Qwen2.5-0.5B (base) ties input and output embeddings, and its <|im_end|> row is effectively
+    untrained. LoRA SFT keeps embeddings frozen, so the fine-tuned models cannot raise
+    p(<|im_end|>): where an answer should end they instead spread probability almost uniformly
+    over thousands of tokens and greedy decoding emits junk such as "_Parms". Teacher-forced on
+    60 validation conversations (sft_from_cpt), the top-token probability is < 0.02 at 78% of
+    answer ends and never below 0.033 at the 4,139 positions inside answers. Mapping such a
+    collapse to <|im_end|> therefore ends turns without cutting answers short. It is applied to
+    every model, so decoding stays identical across the comparison."""
+    import torch
+    from transformers import LogitsProcessor
+
+    class EndOfTurn(LogitsProcessor):
+        def __call__(self, input_ids, scores):
+            collapsed = torch.softmax(scores.float(), dim=-1).max(dim=-1).values < threshold
+            if collapsed.any():
+                scores[collapsed] = torch.finfo(scores.dtype).min
+                scores[collapsed, end_id] = 0
+            return scores
+
+    return EndOfTurn()
+
+
 def native_bf16() -> bool:
     """True only on GPUs with native bf16 (compute capability >= 8.0: A100, L4, ...).
     torch.cuda.is_bf16_supported() can return True on a T4, where bf16 is emulated and slow."""

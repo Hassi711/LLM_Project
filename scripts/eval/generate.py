@@ -8,6 +8,8 @@
 
 Every model gets the same Qwen chat-template prompt (default system prompt) and greedy
 decoding with a mild repetition penalty, so differences come from the weights only.
+A turn also ends when the next-token distribution collapses (top probability < 0.02); the
+LoRA-SFT models cannot emit <|im_end|> themselves (see ulm.common.end_of_turn_processor).
 """
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from ulm.common import pick_dtype, read_jsonl, stop_token_ids, write_jsonl  # noqa: E402
+from ulm.common import END_CONFIDENCE, end_of_turn_processor, pick_dtype, read_jsonl, stop_token_ids, write_jsonl  # noqa: E402
 
 
 def load(model_path: str, tokenizer_path: str | None = None):
@@ -36,10 +38,12 @@ def load(model_path: str, tokenizer_path: str | None = None):
 
 
 def generate_all(model, tokenizer, prompts: list[str], max_new_tokens: int, batch_size: int,
-                 repetition_penalty: float) -> list[dict]:
+                 repetition_penalty: float, end_confidence: float = END_CONFIDENCE) -> list[dict]:
     import torch
+    from transformers import LogitsProcessorList
 
     stops = stop_token_ids(tokenizer)
+    processors = LogitsProcessorList([end_of_turn_processor(stops[0], end_confidence)] if end_confidence > 0 else [])
     rendered = [tokenizer.apply_chat_template([{"role": "user", "content": p}], tokenize=False,
                                               add_generation_prompt=True) for p in prompts]
     order = sorted(range(len(rendered)), key=lambda i: len(rendered[i]))  # less padding
@@ -51,7 +55,7 @@ def generate_all(model, tokenizer, prompts: list[str], max_new_tokens: int, batc
         with torch.no_grad():
             generated = model.generate(**batch, max_new_tokens=max_new_tokens, do_sample=False,
                                        repetition_penalty=repetition_penalty, eos_token_id=stops,
-                                       pad_token_id=tokenizer.pad_token_id)
+                                       pad_token_id=tokenizer.pad_token_id, logits_processor=processors)
         new_tokens = generated[:, batch["input_ids"].shape[1]:]
         for row, i in zip(new_tokens.tolist(), idx):
             hit_stop = any(t in stops for t in row)
@@ -72,6 +76,8 @@ def main() -> None:
     p.add_argument("--max-new-tokens", type=int, default=512)
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--repetition-penalty", type=float, default=1.1)
+    p.add_argument("--end-confidence", type=float, default=END_CONFIDENCE,
+                   help="end the turn when the top-token probability falls below this (0 = off)")
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--skip-existing", action="store_true")
     args = p.parse_args()
@@ -87,8 +93,9 @@ def main() -> None:
         t0 = time.time()
         model, tokenizer = load(path, args.tokenizer)
         results = generate_all(model, tokenizer, [r["prompt"] for r in prompts], args.max_new_tokens,
-                               args.batch_size, args.repetition_penalty)
-        rows = [{**r, "model": name, "model_path": path, **res} for r, res in zip(prompts, results)]
+                               args.batch_size, args.repetition_penalty, args.end_confidence)
+        rows = [{**r, "model": name, "model_path": path, "end_confidence": args.end_confidence, **res}
+                for r, res in zip(prompts, results)]
         write_jsonl(out_path, rows)
         print(f"   wrote {out_path} in {time.time() - t0:.0f}s")
         del model

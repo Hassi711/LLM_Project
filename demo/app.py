@@ -15,7 +15,7 @@ from threading import Thread
 
 import gradio as gr
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, TextIteratorStreamer
+from transformers import AutoModelForCausalLM, AutoTokenizer, LogitsProcessor, LogitsProcessorList, TextIteratorStreamer
 
 DEFAULT_SYSTEM = "You are a helpful assistant."  # same default system prompt used in SFT
 EXAMPLES = [
@@ -63,6 +63,21 @@ def to_messages(history) -> list[dict]:
     return messages
 
 
+class EndOfTurn(LogitsProcessor):
+    """End the turn when the next-token distribution collapses (top probability < 0.02).
+    The LoRA-SFT models cannot emit <|im_end|> themselves; see ulm.common.end_of_turn_processor."""
+
+    def __init__(self, end_id: int, threshold: float = 0.02):
+        self.end_id, self.threshold = end_id, threshold
+
+    def __call__(self, input_ids, scores):
+        collapsed = torch.softmax(scores.float(), dim=-1).max(dim=-1).values < self.threshold
+        if collapsed.any():
+            scores[collapsed] = torch.finfo(scores.dtype).min
+            scores[collapsed, self.end_id] = 0
+        return scores
+
+
 def build_demo(model_id: str) -> gr.Blocks:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if device == "cuda":
@@ -81,7 +96,8 @@ def build_demo(model_id: str) -> gr.Blocks:
                                                return_dict=True).to(device)
         streamer = TextIteratorStreamer(tokenizer, skip_prompt=True, skip_special_tokens=True)
         kwargs = dict(**inputs, streamer=streamer, max_new_tokens=int(max_new_tokens),
-                      repetition_penalty=1.1, eos_token_id=stop_ids, pad_token_id=tokenizer.pad_token_id)
+                      repetition_penalty=1.1, eos_token_id=stop_ids, pad_token_id=tokenizer.pad_token_id,
+                      logits_processor=LogitsProcessorList([EndOfTurn(stop_ids[0])]))
         if temperature > 0:
             kwargs.update(do_sample=True, temperature=float(temperature), top_p=float(top_p))
         else:
