@@ -1,0 +1,36 @@
+model:
+  base_model: "Qwen/Qwen2.5-0.5B"
+  original_tokenizer_only: true
+
+data:
+  urdu_train: "data/processed/train.txt"
+  urdu_validation: "data/processed/val.txt"
+  urdu_test: "data/processed/test.txt"
+  english_replay_train: "data/raw/english/train.txt"
+  english_replay_validation: "data/raw/english/val.txt"
+  mixed_output: "data/processed/cpt/train.jsonl"
+  urdu_proportion: 0.75
+  english_proportion: 0.25
+  end_of_document_separator: "<|endoftext|>"
+
+training:
+  max_sequence_length: 2048
+  learning_rate: 2.0e-5
+  batch_size: 1
+  gradient_accumulation_steps: 8
+  epochs: 1
+  warmup_ratio: 0.03
+  seed: 4172026
+
+lora:
+  enabled: true
+  method: "LoRA"
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj"]
+
+qlora:
+  enabled: false
+  load_in_4bit: true
+  bnb_4bit_compute_dtype: "bf16"

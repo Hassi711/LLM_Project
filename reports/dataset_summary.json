@@ -1,0 +1,55 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B",
+  "urdu_assignment_splits": {
+    "train": {
+      "exists": true,
+      "size_bytes": 534399365,
+      "documents": 112559,
+      "words": 67597701,
+      "qwen_tokens": 201759622
+    },
+    "val": {
+      "exists": true,
+      "size_bytes": 5246881,
+      "documents": 1148,
+      "words": 668160,
+      "qwen_tokens": 1972111
+    },
+    "test": {
+      "exists": true,
+      "size_bytes": 5613269,
+      "documents": 1150,
+      "words": 713196,
+      "qwen_tokens": 2114342
+    }
+  },
+  "cpt_mixed": {
+    "exists": true,
+    "documents": 208219,
+    "language_document_counts": {
+      "ur": 112559,
+      "en": 95660
+    },
+    "qwen_tokens": {
+      "ur": 201759622,
+      "en": 67252828
+    },
+    "language_token_distribution": {
+      "ur": 0.7500010575718707,
+      "en": 0.24999894242812926
+    },
+    "source_metadata": {
+      "assignment1_urdu_cleaned_corpus": 112559,
+      "english_replay_buffer": 95660
+    },
+    "dataset_size_bytes": 886136870
+  },
+  "sft": {
+    "counts": {
+      "train": 0,
+      "validation": 0,
+      "test": 0
+    },
+    "status": "empty_ready_for_real_data"
+  }
+}

@@ -1,0 +1,25 @@
+model:
+  base_checkpoint: "outputs/cpt/final"
+  chat_template: "Qwen official chat template"
+  original_tokenizer_only: true
+
+data:
+  train: "data/processed/sft/train.jsonl"
+  validation: "data/processed/sft/validation.jsonl"
+  test: "data/processed/sft/test.jsonl"
+
+training:
+  max_sequence_length: 2048
+  learning_rate: 1.0e-5
+  batch_size: 1
+  gradient_accumulation_steps: 8
+  epochs: 2
+  warmup_ratio: 0.03
+  seed: 4172026
+
+lora:
+  enabled: true
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj"]
