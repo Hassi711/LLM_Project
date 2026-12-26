@@ -183,7 +183,7 @@ prefixes of the same shuffled token pools, so they are nested. Metrics: Urdu tes
 validation perplexity and optional ARC-Easy / HellaSwag / PIQA accuracy (forgetting). `cpt_ur75` is the default
 checkpoint carried into SFT: it is inside the brief's required 20-30% English replay range.
 
-**RQ2 (CPT→SFT vs. SFT only).** `sft_from_cpt` and `sft_from_base` use the same SFT recipe (60,480 conversations, 2 epochs,
+**RQ2 (CPT→SFT vs. SFT only).** `sft_from_cpt` and `sft_from_base` use the same SFT recipe (60,480 conversations, 1 epoch,
 assistant-only loss, Qwen chat template, seed 4172026); only the initial weights differ. Compared on the 63-prompt bilingual
 set (QA / summarization / translation; Urdu and English) with a blind LLM judge (Qwen2.5-14B-Instruct, run locally), chrF++, and automatic language-consistency
 checks, against `Qwen2.5-0.5B` and `Qwen2.5-0.5B-Instruct`.

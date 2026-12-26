@@ -3,7 +3,7 @@
 tokenizer: "Qwen/Qwen2.5-0.5B"
 method: full
 max_len: 1024
-epochs: 2
+epochs: 1                   # 1 epoch (was 2) to fit the submission deadline; same for both RQ2 runs
 lr: 2.0e-5
 per_device_batch: 8         # longest batch = 8 x 1024 tokens; fp32 logits ~5 GB (fits L4 24 GB / A100)
 grad_accum: 8               # 64 conversations per optimizer step (~945 steps / epoch)

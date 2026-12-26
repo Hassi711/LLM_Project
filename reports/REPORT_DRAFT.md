@@ -65,7 +65,7 @@ reference answer. (`data/processed/evaluation/eval_prompts.jsonl`, built by `scr
   **[RESULT: profile used]** `full_bf16`: full fine-tuning, lr 3e-5, 2% warmup, wd 0.01, bf16 autocast with fp32 master weights.
   `lora_t4`: LoRA r = 64, α = 128 on all attention and MLP projections, lr 2e-4.
 * **SFT:** Qwen ChatML template with the default system prompt; loss only on assistant tokens (user/system/padding = −100,
-  unit-tested); max length 1,024; 2 epochs; 64 conversations per step; lr 2e-5 (full) or 2e-4 (LoRA); length-grouped batches.
+  unit-tested); max length 1,024; 1 epoch; 64 conversations per step; lr 2e-5 (full) or 2e-4 (LoRA); length-grouped batches.
 * **Evaluation:** (i) token-level perplexity on the Urdu test split and English validation split (same tokenizer for all models,
   so values are comparable); (ii) optional zero-shot ARC-Easy / HellaSwag / PIQA (1,000 examples each, lm-evaluation-harness);
   (iii) greedy decoding (repetition penalty 1.1, ≤512 new tokens) on the 63 prompts, scored by a blind pointwise LLM judge

@@ -85,11 +85,12 @@ def nb_all():
 
 **Runtime → Change runtime type → A100 (or L4/T4), then Runtime → Run all.** About 5-7 hours on an A100.
 
-1. Continual pre-training (CPT): three runs at 50 / 75 / 95% Urdu (RQ1)
-2. Supervised fine-tuning (SFT): from the 75% CPT model and from the base model (RQ2)
-3. Evaluation: perplexity, English benchmarks, generations, LLM judge (free, local), summary tables
-4. Pack the results into `MyDrive/urdu_llm/results.zip` (send this back for the report)
-5. Optional: upload to the Hugging Face Hub, then the live demo
+1. Continual pre-training (CPT): the main 75% Urdu run
+2. Supervised fine-tuning (SFT, 1 epoch): from the 75% CPT model and from the base model (RQ2)
+3. Evaluation: generations and LLM judge (RQ2), then perplexity and English benchmarks
+4. The 50% and 95% Urdu CPT ablation runs (RQ1); then re-run Part 3 for them
+5. Pack the results into `MyDrive/urdu_llm/results.zip` (send this back for the report)
+6. Optional: upload to the Hugging Face Hub, then the live demo
 
 **If the session disconnects, just Run all again.** Finished steps are skipped, so it carries on where it stopped
 (an interrupted training run restarts; on a T4 it resumes from its last checkpoint).
@@ -128,9 +129,9 @@ def require(path, what):
 if not os.path.exists('outputs/cpt/cpt_ur75/final/config.json'):
     !python scripts/train/train_cpt.py --config {CPT_CONFIG} --run-name smoke --max-steps 3 --eval-steps 2 --save-steps 100000 --eval-blocks 8 --logging-steps 1 --output-root /content/smoke --force
 '''),
-        md('## 1.3 The three CPT runs\nSame token budget, seed and schedule; only the Urdu share changes (English replay 25% / 50% / 5%).'),
+        md('## 1.3 Main CPT run: 75% Urdu / 25% English\nThis checkpoint goes into SFT. The 50% and 95% ablation runs come later (Part 4).'),
     ]
-    for frac in (0.75, 0.50, 0.95):
+    for frac in (0.75,):
         run = f"cpt_ur{int(frac * 100)}"
         cells.append(code(f'''
 RUN = '{run}'   # {int(frac * 100)}% Urdu / {100 - int(frac * 100)}% English tokens
@@ -152,40 +153,7 @@ RUN = 'sft_from_base'; CK = ckpt_args(RUN)
 require(f'outputs/sft/{RUN}/final/config.json', RUN)
 '''),
 
-        md('# Part 3: Evaluation\n## 3.1 Perplexity\nFull Urdu test split (~2.1M tokens, never trained on) and English validation.'),
-        code('''
-MODELS = {'base': 'Qwen/Qwen2.5-0.5B', 'instruct': 'Qwen/Qwen2.5-0.5B-Instruct',
-          'cpt_ur50': 'outputs/cpt/cpt_ur50/final', 'cpt_ur75': 'outputs/cpt/cpt_ur75/final',
-          'cpt_ur95': 'outputs/cpt/cpt_ur95/final',
-          'sft_only': 'outputs/sft/sft_from_base/final', 'cpt_sft': 'outputs/sft/sft_from_cpt/final'}
-done = json.load(open('outputs/evaluation/perplexity.json')) if os.path.exists('outputs/evaluation/perplexity.json') else {}
-todo = [n for n in MODELS if n not in done]
-if todo:
-    model_args = ' '.join(f'--model {n}={MODELS[n]}' for n in todo)
-    !python scripts/eval/perplexity.py {model_args} --sets urdu_test,urdu_validation,english_validation
-else:
-    print('[skip] perplexity already computed for', list(done))
-'''),
-        md('## 3.2 English benchmarks (forgetting check)\nZero-shot ARC-Easy / HellaSwag / PIQA, 1,000 examples each. About 5-10 min per model on an A100.'),
-        code('''
-if RUN_LM_EVAL:
-    !pip -q install lm-eval==0.4.9
-    bench = {n: MODELS[n] for n in ('base', 'cpt_ur50', 'cpt_ur75', 'cpt_ur95')}
-    for name, path in bench.items():
-        if glob.glob(f'outputs/evaluation/lm_eval/{name}/**/results_*.json', recursive=True):
-            print('[skip]', name); continue
-        !lm_eval --model hf --model_args pretrained={path},dtype={DTYPE} --tasks arc_easy,hellaswag,piqa --batch_size 32 --limit 1000 --seed 4172026 --output_path outputs/evaluation/lm_eval/{name}
-    summary = {}
-    for name in bench:
-        files = sorted(glob.glob(f'outputs/evaluation/lm_eval/{name}/**/results_*.json', recursive=True))
-        if not files: continue
-        res = json.load(open(files[-1]))['results']
-        summary[name] = {t: {k.split(',')[0]: v for k, v in r.items() if k.split(',')[0] in ('acc', 'acc_norm')}
-                         for t, r in res.items()}
-    json.dump(summary, open('outputs/evaluation/lm_eval_summary.json', 'w'), indent=2)
-    print(json.dumps(summary, indent=1))
-'''),
-        md('## 3.3 Generations on the 63 held-out bilingual prompts (3-5 min per model)'),
+        md('# Part 3: Evaluation\n## 3.1 Generations on the 63 held-out bilingual prompts (3-5 min per model)'),
         code('''
 !python scripts/eval/generate.py --skip-existing --model base=Qwen/Qwen2.5-0.5B --model instruct=Qwen/Qwen2.5-0.5B-Instruct --model sft_only=outputs/sft/sft_from_base/final --model cpt_sft=outputs/sft/sft_from_cpt/final
 import pandas as pd
@@ -197,7 +165,7 @@ for m, df in gens.items():
     view[m] = df['response'].str.slice(0, 300)
 display(view.head(10))
 '''),
-        md('## 3.4 LLM-as-a-Judge (free: an open model on this GPU)\nBlind, pointwise rubric scoring of the 252 responses. The judge is Qwen2.5-14B-Instruct on a 40 GB+ GPU (A100), Qwen2.5-7B-Instruct otherwise (4-bit on a T4). About 15-30 min. If an `ANTHROPIC_API_KEY` secret exists, Claude is used instead.'),
+        md('## 3.2 LLM-as-a-Judge (free: an open model on this GPU)\nBlind, pointwise rubric scoring of the 252 responses. The judge is Qwen2.5-14B-Instruct on a 40 GB+ GPU (A100), Qwen2.5-7B-Instruct otherwise (4-bit on a T4). About 15-30 min. If an `ANTHROPIC_API_KEY` secret exists, Claude is used instead.'),
         code('''
 key = secret('ANTHROPIC_API_KEY')
 if key:
@@ -216,6 +184,52 @@ else:
     print(f'{mem_gb:.0f} GB GPU -> judge {JUDGE} {Q}')
     !python scripts/eval/judge.py --judge-model {JUDGE} {Q}
 '''),
+        md('# Part 4: The other two CPT runs (RQ1 ablation)\nSame token budget, seed and schedule as `cpt_ur75`; only the Urdu share changes (English replay 50% / 5%). Run after SFT so the RQ2 results are safe first.'),
+        code('''
+RUN = 'cpt_ur50'   # 50% Urdu / 50% English tokens
+CK = ckpt_args(RUN)
+!python scripts/train/train_cpt.py --config {CPT_CONFIG} --urdu-fraction 0.50 --run-name {RUN} {CK}
+require(f'outputs/cpt/{RUN}/final/config.json', RUN)
+'''),
+        code('''
+RUN = 'cpt_ur95'   # 95% Urdu / 5% English tokens
+CK = ckpt_args(RUN)
+!python scripts/train/train_cpt.py --config {CPT_CONFIG} --urdu-fraction 0.95 --run-name {RUN} {CK}
+require(f'outputs/cpt/{RUN}/final/config.json', RUN)
+'''),
+        md('# Part 3 (continued): Evaluation of all models\n## 3.3 Perplexity\nFull Urdu test split (~2.1M tokens, never trained on) and English validation.'),
+        code('''
+MODELS = {'base': 'Qwen/Qwen2.5-0.5B', 'instruct': 'Qwen/Qwen2.5-0.5B-Instruct',
+          'cpt_ur50': 'outputs/cpt/cpt_ur50/final', 'cpt_ur75': 'outputs/cpt/cpt_ur75/final',
+          'cpt_ur95': 'outputs/cpt/cpt_ur95/final',
+          'sft_only': 'outputs/sft/sft_from_base/final', 'cpt_sft': 'outputs/sft/sft_from_cpt/final'}
+done = json.load(open('outputs/evaluation/perplexity.json')) if os.path.exists('outputs/evaluation/perplexity.json') else {}
+todo = [n for n in MODELS if n not in done]
+if todo:
+    model_args = ' '.join(f'--model {n}={MODELS[n]}' for n in todo)
+    !python scripts/eval/perplexity.py {model_args} --sets urdu_test,urdu_validation,english_validation
+else:
+    print('[skip] perplexity already computed for', list(done))
+'''),
+        md('## 3.4 English benchmarks (forgetting check)\nZero-shot ARC-Easy / HellaSwag / PIQA, 1,000 examples each. About 5-10 min per model on an A100.'),
+        code('''
+if RUN_LM_EVAL:
+    !pip -q install lm-eval==0.4.9
+    bench = {n: MODELS[n] for n in ('base', 'cpt_ur50', 'cpt_ur75', 'cpt_ur95')}
+    for name, path in bench.items():
+        if glob.glob(f'outputs/evaluation/lm_eval/{name}/**/results_*.json', recursive=True):
+            print('[skip]', name); continue
+        !lm_eval --model hf --model_args pretrained={path},dtype={DTYPE} --tasks arc_easy,hellaswag,piqa --batch_size 32 --limit 1000 --seed 4172026 --output_path outputs/evaluation/lm_eval/{name}
+    summary = {}
+    for name in bench:
+        files = sorted(glob.glob(f'outputs/evaluation/lm_eval/{name}/**/results_*.json', recursive=True))
+        if not files: continue
+        res = json.load(open(files[-1]))['results']
+        summary[name] = {t: {k.split(',')[0]: v for k, v in r.items() if k.split(',')[0] in ('acc', 'acc_norm')}
+                         for t, r in res.items()}
+    json.dump(summary, open('outputs/evaluation/lm_eval_summary.json', 'w'), indent=2)
+    print(json.dumps(summary, indent=1))
+'''),
         md('## 3.5 Summary tables and figures'),
         code('''
 !python scripts/eval/summarize_eval.py
@@ -226,13 +240,13 @@ for f in ('cpt_loss_curves.png', 'rq1_tradeoff.png', 'sft_loss_curves.png'):
 if os.path.exists('outputs/evaluation/summary.md'): display(Markdown(open('outputs/evaluation/summary.md', encoding='utf-8').read()))
 '''),
 
-        md('# Part 4: Pack the results\nLogs, metrics, figures and generations (no model weights). Download `MyDrive/urdu_llm/results.zip` and send it back.'),
+        md('# Part 5: Pack the results\nLogs, metrics, figures and generations (no model weights). Download `MyDrive/urdu_llm/results.zip` and send it back.'),
         code('''
 !cd {PROJ} && rm -f "{DRIVE}/results.zip" && zip -q -r "{DRIVE}/results.zip" outputs -x "*/final/*" "*/checkpoints/*" "*/adapter/*"
 !ls -lh "{DRIVE}/results.zip"
 '''),
 
-        md('# Part 5 (optional): Hugging Face Hub upload\nNeeds `HF_USER` in the Settings cell and an `HF_TOKEN` secret with write access. Set `LICENSE` once the team has checked the data licences (CC BY-SA ShareAlike may apply).'),
+        md('# Part 6 (optional): Hugging Face Hub upload\nNeeds `HF_USER` in the Settings cell and an `HF_TOKEN` secret with write access. Set `LICENSE` once the team has checked the data licences (CC BY-SA ShareAlike may apply).'),
         code('''
 token = secret('HF_TOKEN')
 if HF_USER and token:
@@ -244,7 +258,7 @@ if HF_USER and token:
 else:
     print('[skip] set HF_USER and the HF_TOKEN secret to upload')
 '''),
-        md('# Part 6 (optional): Live demo\nStarts a chat UI with a public `gradio.live` link. This cell keeps running until you stop it, so it is last.'),
+        md('# Part 7 (optional): Live demo\nStarts a chat UI with a public `gradio.live` link. This cell keeps running until you stop it, so it is last.'),
         code('''
 !pip -q install gradio
 DEMO_MODEL = 'outputs/sft/sft_from_cpt/final'  #@param {type:"string"}

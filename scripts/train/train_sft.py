@@ -29,7 +29,7 @@ from ulm.train_utils import (  # noqa: E402
 )
 
 DEFAULTS = dict(
-    init_model=BASE_MODEL, tokenizer=BASE_MODEL, method="full", max_len=1024, epochs=2.0, lr=2e-5,
+    init_model=BASE_MODEL, tokenizer=BASE_MODEL, method="full", max_len=1024, epochs=1.0, lr=2e-5,
     per_device_batch=8, grad_accum=8, warmup_fraction=0.03, weight_decay=0.0, eval_steps=200,
     save_steps=200, logging_steps=20, eval_per_language=400, lora_r=64, lora_alpha=128,
     gradient_checkpointing=True, max_steps=-1, checkpoint_dir=None, keep_checkpoints=False, force=False, train_limit=None, seed=SEED, report_to="none",
