@@ -52,7 +52,8 @@ PROFILE = code('''
 import torch
 assert torch.cuda.is_available(), 'Runtime > Change runtime type > GPU'
 gpu = torch.cuda.get_device_name(0)
-bf16 = torch.cuda.is_bf16_supported()
+# Native bf16 needs compute capability >= 8.0 (A100/L4). torch.cuda.is_bf16_supported() can report True on a T4 (emulated).
+bf16 = torch.cuda.get_device_capability(0)[0] >= 8
 !nvidia-smi --query-gpu=name,memory.total --format=csv
 PROFILE_FILE = f'{DRIVE}/profile.json'
 if os.path.exists(PROFILE_FILE):

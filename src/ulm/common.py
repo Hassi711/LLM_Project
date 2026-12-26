@@ -81,12 +81,20 @@ def stop_token_ids(tokenizer) -> list[int]:
     return ids
 
 
+def native_bf16() -> bool:
+    """True only on GPUs with native bf16 (compute capability >= 8.0: A100, L4, ...).
+    torch.cuda.is_bf16_supported() can return True on a T4, where bf16 is emulated and slow."""
+    import torch
+
+    return torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] >= 8
+
+
 def pick_dtype():
     """bf16 on Ampere+ GPUs, fp16 on older GPUs (T4), fp32 on CPU."""
     import torch
 
     if torch.cuda.is_available():
-        return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        return torch.bfloat16 if native_bf16() else torch.float16
     return torch.float32
 
 

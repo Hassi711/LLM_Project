@@ -8,7 +8,7 @@ from pathlib import Path
 
 import torch
 
-from .common import write_json
+from .common import native_bf16, write_json
 
 LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
@@ -16,7 +16,7 @@ LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", 
 def precision_flags() -> dict:
     if not torch.cuda.is_available():
         return {"bf16": False, "fp16": False}
-    if torch.cuda.is_bf16_supported():
+    if native_bf16():
         return {"bf16": True, "fp16": False}
     return {"bf16": False, "fp16": True}
 
