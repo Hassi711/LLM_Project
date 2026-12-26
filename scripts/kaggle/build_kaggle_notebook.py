@@ -75,9 +75,9 @@ out_zips = sorted(INPUT.rglob('outputs*.zip'))
 for z in out_zips:
     print('unzipping', z); zipfile.ZipFile(z).extractall(tmp)
 if not out_zips:
-    hits = sorted(INPUT.rglob('cpt/cpt_ur75/config_resolved.json'))
-    if hits:
-        print('copying', hits[0].parents[2]); shutil.copytree(hits[0].parents[2], tmp, dirs_exist_ok=True)
+    # Kaggle extracted the zips itself: each part became its own folder holding an outputs/ tree. Merge every part.
+    for d in sorted(p for p in INPUT.rglob('outputs') if p.is_dir() and any((p / s).is_dir() for s in ('cpt', 'sft', 'evaluation'))):
+        print('copying', d); shutil.copytree(d, tmp, dirs_exist_ok=True)
 if tmp.exists():
     src = tmp / 'outputs' if (tmp / 'outputs').is_dir() else tmp
     shutil.copytree(src, OUT / 'outputs', dirs_exist_ok=True); shutil.rmtree(tmp)
