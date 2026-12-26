@@ -31,7 +31,13 @@ finished in the uploaded `outputs` is skipped, and an interrupted LoRA run resum
 
 **Before running:** Settings → Accelerator **GPU T4 x2** (or P100), **Internet on**. Add your private dataset with
 `code.zip`, `data.zip` and (if any run has finished) `outputs.zip` as input. Then **Save Version → Save & Run All**
-so it runs in the background (up to 12 h), and download `results.zip` and `outputs/` from the Output tab afterwards.
+so it runs in the background (up to 12 h).
+
+**Output = a mirror of `MyDrive/urdu_llm/`.** Everything Kaggle saves is under `urdu_llm/` with the same names as on Drive
+(`urdu_llm/outputs/cpt/...`, `urdu_llm/outputs/sft/...`, `urdu_llm/outputs/evaluation/...`, `urdu_llm/results.zip`).
+Code, data and token pools stay outside the output. Afterwards: Output tab → Download all → put the zip in
+`MyDrive/urdu_llm/` as `kaggle_output.zip` and run the "Import Kaggle results" cell in the Colab notebook (a CPU
+runtime is enough) to merge it into place.
 '''),
     code('''
 #@title Setup: find the inputs, unpack the project, install pinned libraries
@@ -41,8 +47,10 @@ os.environ['PYTHONUNBUFFERED'] = '1'
 import glob, json, shutil, subprocess, zipfile
 from pathlib import Path
 
-PROJ = Path('/kaggle/working/proj')
+PROJ = Path('/tmp/proj')                    # code, data, token pools: scratch space, not saved as output
+OUT = Path('/kaggle/working/urdu_llm')      # saved as output: same layout as MyDrive/urdu_llm
 PROJ.mkdir(parents=True, exist_ok=True)
+(OUT / 'outputs').mkdir(parents=True, exist_ok=True)
 INPUT = Path('/kaggle/input')
 
 def unpack(name, marker, dest):
@@ -72,11 +80,15 @@ if not out_zips:
         print('copying', hits[0].parents[2]); shutil.copytree(hits[0].parents[2], tmp, dirs_exist_ok=True)
 if tmp.exists():
     src = tmp / 'outputs' if (tmp / 'outputs').is_dir() else tmp
-    shutil.copytree(src, PROJ / 'outputs', dirs_exist_ok=True); shutil.rmtree(tmp)
+    shutil.copytree(src, OUT / 'outputs', dirs_exist_ok=True); shutil.rmtree(tmp)
 else:
     print('no outputs uploaded: starting from scratch')
-for d in ('outputs', 'work'):
-    (PROJ / d).mkdir(exist_ok=True)
+# like Colab: the project's outputs/ is a link to the saved folder
+if (PROJ / 'outputs').is_dir() and not (PROJ / 'outputs').is_symlink():
+    shutil.copytree(PROJ / 'outputs', OUT / 'outputs', dirs_exist_ok=True); shutil.rmtree(PROJ / 'outputs')
+if not (PROJ / 'outputs').exists():
+    os.symlink(OUT / 'outputs', PROJ / 'outputs')
+(PROJ / 'work').mkdir(exist_ok=True)
 os.chdir(PROJ)
 print('finished runs found:', sorted(Path(p).parts[2] for p in glob.glob('outputs/*/*/final/config.json')))
 !pip -q install transformers==5.21.0 peft==0.22.0 accelerate==1.15.0 datasets==5.1.0 sacrebleu==2.6.0 bitsandbytes lm-eval==0.4.9
@@ -93,7 +105,7 @@ DTYPE = 'bfloat16' if torch.cuda.get_device_capability(0)[0] >= 8 else 'float16'
     md('## Run every missing step (stops at the first error; the log is `outputs/kaggle_chain.log`)'),
     code('''
 import time
-LOG = PROJ / 'outputs' / 'kaggle_chain.log'
+LOG = OUT / 'outputs' / 'kaggle_chain.log'   # chain.log on Drive is Colab's log, so this one keeps its own name
 done = lambda run: Path(f'outputs/{run}/final/config.json').exists()
 
 def run(title, cmd):
@@ -152,8 +164,8 @@ print('ALL DONE')
 '''),
     md('## Pack the results (no weights) and show the summary'),
     code('''
-!cd /kaggle/working/proj && rm -f /kaggle/working/results.zip && zip -q -r /kaggle/working/results.zip outputs -x "*/final/*" "*/checkpoints/*" "*/adapter/*"
-!ls -lh /kaggle/working/results.zip
+!cd /kaggle/working/urdu_llm && rm -f results.zip && zip -q -r results.zip outputs -x "*/final/*" "*/checkpoints/*" "*/adapter/*"
+!ls -lh /kaggle/working/urdu_llm/results.zip
 from IPython.display import Markdown, display
 if Path('outputs/evaluation/summary.md').exists():
     display(Markdown(Path('outputs/evaluation/summary.md').read_text(encoding='utf-8')))

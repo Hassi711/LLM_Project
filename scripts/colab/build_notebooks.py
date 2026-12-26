@@ -246,6 +246,30 @@ if os.path.exists('outputs/evaluation/summary.md'): display(Markdown(open('outpu
 !ls -lh "{DRIVE}/results.zip"
 '''),
 
+        md('# Import Kaggle results (only if you used the Kaggle backup)\nPut the Kaggle Output tab\'s "Download all" zip in `MyDrive/urdu_llm/` as `kaggle_output.zip`, then run this cell on its own (a CPU runtime is enough). It merges the files into `MyDrive/urdu_llm/` under the same names, replacing older copies, so nothing is duplicated.'),
+        code("""
+import os, zipfile
+from google.colab import drive
+drive.mount('/content/drive')
+DRIVE = '/content/drive/MyDrive/urdu_llm'
+src = f'{DRIVE}/kaggle_output.zip'
+assert os.path.exists(src), f'{src} not found'
+n = 0
+with zipfile.ZipFile(src) as zf:
+    for info in zf.infolist():
+        name = info.filename
+        if info.is_dir() or 'urdu_llm/' not in name:
+            continue
+        rel = name.split('urdu_llm/', 1)[1]          # same path as on Drive
+        dest = os.path.join(DRIVE, rel)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with zf.open(info) as fin, open(dest, 'wb') as fout:
+            while chunk := fin.read(1 << 24):
+                fout.write(chunk)
+        n += 1
+print(f'merged {n} files into {DRIVE}')
+"""),
+
         md('# Part 6 (optional): Hugging Face Hub upload\nNeeds `HF_USER` in the Settings cell and an `HF_TOKEN` secret with write access. Set `LICENSE` once the team has checked the data licences (CC BY-SA ShareAlike may apply).'),
         code('''
 token = secret('HF_TOKEN')
