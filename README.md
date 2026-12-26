@@ -1,163 +1,209 @@
-# Urdu Byte-Pair Encoding (BPE) Tokenizer from Scratch
-**Course:** CS 417: Large Language Models (Spring 2026)  
-**Institution:** National University of Sciences & Technology (NUST SEECS)  
-**Assignment 1:** Build an Urdu BPE Tokenizer from Scratch (CLO 3)  
-**Vocabulary Target:** Exactly 50,000 tokens (IDs 0–49,999; 49,743 merges)  
+# Semester Project: Bilingual Urdu-English Compact Language Model
 
----
+Adapting `Qwen/Qwen2.5-0.5B` into a bilingual Urdu-English assistant with continual pre-training (CPT) and
+supervised fine-tuning (SFT). The project brief is in [docs/project_brief.md](docs/project_brief.md).
+This project extends Assignment 1 without replacing or retraining its custom Urdu BPE tokenizer.
 
-## 1. Executive Summary & Verification Highlights
-
-This project implements a complete, native **byte-level BPE tokenizer** for Urdu in plain Python without any tokenizer libraries (`tokenizers`, `tiktoken`, `sentencepiece`, `minbpe` were strictly avoided for implementation).
-
-- **Corpus (Part A):** Curated **545.26 MB** (520.00 MiB) of cleaned, deduplicated UTF-8 Urdu text across 3 diverse sources (Encyclopedia, Journalism, Mixed Literature). Exactly **55.11 MiB** was independently collected via automated discovery and extraction using the Urdu Wikipedia MediaWiki API (proven by `data/raw/urwiki_collection_manifest.json`).
-- **Tokenizer (Part B):** Trained on `data/processed/train.txt` (509.64 MiB, 67,597,701 words) in **352.25 seconds** (~5.8 minutes) using a 3-tier optimization (weighted distinct pre-token counts, inverted pair-to-word index, and lazy heap). Produces exactly 49,743 merges, reaching a vocabulary size of 50,000.
-- **Lossless Guarantee:** Verified `decode(encode(text)) == text` across all edge cases including Urdu diacritics, Roman Urdu, emojis, English code-mixing, and empty strings.
-- **Compression Efficiency (Part C):** Achieves **1.084 tokens/word** on `test.txt`, providing a **5.16× compression advantage** over OpenAI GPT-2 (5.594 tok/w) and beating OpenAI `o200k_base` (1.521 tok/w).
-- **Deliverables:** Includes `DATA_CARD.md`, `tokenizer.json`, `report.pdf` (exactly 4 pages), encoded binary arrays `train.bin` (72.1M IDs) and `val.bin` (700K IDs), and submission archive `assignment1_submission.zip`.
-
----
-
-## 2. Directory Structure
+## Repository layout
 
 ```text
-urdu_bpe_corpus_starter/
-├── normalize.py                     # Custom Urdu Unicode normalization function
-├── bpe.py                           # Byte-level BPE tokenizer (BPETokenizer)
-├── train_tokenizer.py               # Tokenizer training CLI script
-├── encode_corpus.py                 # Fast chunked memmap corpus encoder to uint16
-├── collect_ur_wikipedia.py          # Multi-threaded Urdu Wikipedia API scraper
-├── prepare_corpus.py                # Cleaning, normalization, deduplication & splitting pipeline
-├── inspect_news_csv.py              # Low-memory streaming inspector for raw CSV
-├── analyze_tokenizer.py             # Part C empirical evaluation & benchmark tables
-├── build_report.py                  # Generates the 4-page academic report.pdf via ReportLab
-├── test_bpe.py                      # Unit tests for BPE mechanics and lossless decoding
-├── test_normalize.py                # Unit tests for Unicode normalization mappings
-├── DATA_CARD.md                     # Comprehensive corpus data card & provenance
-├── README.md                        # Reproduction commands & technical documentation
-├── tokenizer.json                   # Trained BPE tokenizer model (50,000 vocab, 49,743 merges)
-├── report.pdf                       # Official 4-page analysis report
-├── requirements.txt                 # Project dependencies
-├── sources.csv                      # Registered corpus sources and metadata
-├── data/
-│   ├── raw/                         # Raw downloaded and collected datasets
-│   │   ├── urwiki_api.jsonl         # 55.1 MiB self-collected Wikipedia articles
-│   │   ├── urwiki_collection_manifest.json # Proof & evidence of independent API collection
-│   │   ├── ufal-urmonocorp.txt.gz   # UFAL Monolingual Corpus (mixed genre)
-│   │   └── urdu-news-dataset-1M.csv # 1M Urdu News dataset (journalism genre)
-│   └── processed/                   # Final cleaned corpus splits (≥500 MB)
-│       ├── train.txt                # 509.64 MiB (98% split, 67,597,701 words)
-│       ├── val.txt                  # 5.00 MiB (1% split, 668,160 words)
-│       ├── test.txt                 # 5.35 MiB (1% split, 713,196 words)
-│       ├── train.bin                # 72,127,369 uint16 token IDs (144.25 MB)
-│       ├── val.bin                  # 700,321 uint16 token IDs (1.40 MB)
-│       └── cleaning_report.json     # Detailed stats of cleaning stages and removals
-└── work/                            # Generated plots and scratch files
-    ├── benchmark_comparison.png     # Benchmark tokens/word bar chart
-    └── vocab_growth.png             # Vocabulary growth curve
+README.md                this file
+requirements.txt         data-preparation dependencies
+requirements-train.txt   pinned training / evaluation / demo dependencies
+assignment1/             Assignment 1 (Urdu corpus + BPE tokenizer): code, tokenizer.json, its report and README
+configs/                 CPT and SFT hyperparameter profiles
+data/                    raw/ and processed/ datasets (git-ignored except small manifests)
+demo/                    Gradio chat demo
+docs/                    project brief, SFT data hand-off notes
+notebooks/               run_all.ipynb: the whole pipeline in one Colab notebook (generated)
+outputs/                 checkpoints, metrics, generations (git-ignored weights)
+reports/                 dataset reports, technical report draft, figures
+scripts/                 cpt/ sft/ (data prep), train/, eval/, report/, hub/, colab/
+src/ulm/                 shared Python library used by the scripts
+work/                    caches such as tokenized CPT pools (git-ignored)
 ```
 
----
+## Preserved Assignment 1 assets
 
-## 3. Environment Setup
+Reused from Assignment 1:
 
-Install the required dependencies using PowerShell:
+- `data/processed/train.txt`
+- `data/processed/val.txt`
+- `data/processed/test.txt`
+- `data/processed/cleaning_report.json`
+- `data/processed/DATA_CARD.md`
+- `assignment1/normalize.py`
+- `assignment1/prepare_corpus.py`
+- `assignment1/bpe.py`
+- `assignment1/train_tokenizer.py`
+- `assignment1/tokenizer.json`
+- `data/raw/urwiki_api.jsonl`
+- `data/raw/urwiki_collection_manifest.json`
+- `data/raw/urdu-news-dataset-1M.csv`
+- `data/raw/ufal-urmonocorp.txt.gz`
+
+The custom tokenizer files `train.bin` and `val.bin`, plus the custom `tokenizer.json`, are not used for Qwen CPT or SFT preparation. Qwen's original pretrained tokenizer (`Qwen/Qwen2.5-0.5B`) is used for all mixed-dataset token counts and chat-template preparation.
+
+## Dataset status
+
+The three cleaned Urdu splits are present. English replay data is not assumed to exist and must be acquired explicitly. No SFT records are invented; the SFT JSONL files are intentionally empty until a real licensed dataset or approved team-created data is supplied.
+
+Current prepared status:
+
+- Urdu CPT: ready as separate train, validation, and test JSONL files.
+- English replay: acquired and cleaned locally under `data/raw/english/`.
+- Mixed CPT: `data/processed/cpt/train.jsonl` is ready with a 75% Urdu / 25% English target measured by Qwen tokens.
+- SFT: structure is ready, but all three JSONL files remain empty until real instruction-response data is provided.
+
+## English replay acquisition
+
+The acquisition script uses HuggingFaceFW/fineweb as a configurable default. The license and revision must be verified for the selected dataset/configuration before use.
+
+Create or refresh the no-download provenance manifest:
 
 ```powershell
-# Create and activate virtual environment
+python scripts/cpt/acquire_english_replay.py
+```
+
+After verifying access and terms, download and clean a sample:
+
+```powershell
+python scripts/cpt/acquire_english_replay.py --download --dataset HuggingFaceFW/fineweb --config CC-MAIN-2024-10 --max-documents 100000 --validation-fraction 0.01 --seed 4172026
+```
+
+Use `--revision` to pin an exact revision when available. The script writes exact-deduplicated English `train.txt` and `val.txt` and records source/license/revision/download details in `data/raw/english/source_manifest.json`.
+
+## Urdu CPT preparation
+
+This does not rerun Assignment 1 cleaning:
+
+```powershell
+python scripts/cpt/prepare_urdu_cpt.py --seed 4172026
+```
+
+It creates separate validation/test JSONL representations and leaves all existing `.txt` splits unchanged.
+
+## Mixed CPT dataset
+
+The default 75/25 mixture uses Qwen token counts, not file sizes or words. The 70/30 and 80/20 alternatives are supported:
+
+```powershell
+python scripts/cpt/create_mixed_cpt.py --urdu-proportion 0.75 --english-proportion 0.25 --seed 4172026
+python scripts/cpt/create_mixed_cpt.py --urdu-proportion 0.70 --english-proportion 0.30 --seed 4172026
+python scripts/cpt/create_mixed_cpt.py --urdu-proportion 0.80 --english-proportion 0.20 --seed 4172026
+```
+
+The script requires downloaded English replay data and preserves `<|endoftext|>` document boundaries. Test data is not used. Urdu and English validation are written separately.
+
+## SFT preparation
+
+No arbitrary paragraphs are converted into fake instructions. Supply a real bilingual JSONL with one record per conversation:
+
+```json
+{"messages":[{"role":"user","content":"..."},{"role":"assistant","content":"..."}],"language":"ur","source":"approved_dataset_or_team_source"}
+```
+
+Split a real source file:
+
+```powershell
+python scripts/sft/prepare_sft.py --input data/raw/sft/your_real_sft.jsonl --seed 4172026
+```
+
+Validate it:
+
+```powershell
+python scripts/sft/validate_sft.py
+```
+
+Do not use the chat template manually when it differs from `AutoTokenizer.apply_chat_template`; configuration declares Qwen's official template but the actual runtime should load it from the model tokenizer.
+
+## Dataset validation
+
+```powershell
+python scripts/evaluation/validate_datasets.py --model Qwen/Qwen2.5-0.5B
+```
+
+This validates UTF-8 corpus files, JSONL structure, SFT message roles, exact leakage, Qwen token counts, source metadata and writes `reports/dataset_summary.json`.
+
+## Configurations
+
+- CPT defaults: `configs/cpt/cpt.yaml`
+- CPT alternatives: `configs/cpt/cpt_70_30.yaml`, `configs/cpt/cpt_80_20.yaml`
+- SFT: `configs/sft/sft.yaml`
+
+## Setup
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-
-# Upgrade pip and install dependencies
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-*Note: For Part C comparisons only, `tiktoken` is installed to measure GPT-2 and `o200k_base` benchmarks. Neither `tiktoken` nor any tokenizer library is imported or used inside the tokenizer implementation (`bpe.py`).*
 
----
+## Training and evaluation pipeline (Stages 2-4)
 
-## 4. End-to-End Reproduction Workflow
+The training code is plain scripts (`transformers` Trainer + `peft`). The Colab notebooks in `notebooks/`
+only call these scripts, so every step is reproducible from the command line.
 
-### Step 1: Run Unit Tests
-Verify that normalization rules, special token reservation, tie-breaking, and fast/reference algorithm parity hold:
+### Layout
+
+```text
+src/ulm/                    shared library: data packing, SFT masking/collation, model loading, export
+scripts/train/              build_cpt_pools.py, train_cpt.py, train_sft.py
+scripts/eval/               build_eval_prompts.py, generate.py, perplexity.py, judge.py, summarize_eval.py
+scripts/report/             make_figures.py (loss curves, RQ1 trade-off plot)
+scripts/hub/                push_to_hub.py (upload + model card)
+scripts/colab/              make_bundle.py (code.zip / data.zip), build_notebooks.py (generates notebooks/)
+configs/cpt/                cpt_full_bf16.yaml (A100/L4), cpt_lora_t4.yaml (T4)
+configs/sft/                sft_full_bf16.yaml, sft_lora_t4.yaml
+notebooks/                  run_all.ipynb (Colab, generated)
+demo/app.py                 Gradio bilingual chat demo
+data/processed/evaluation/  eval_prompts.jsonl (63 held-out bilingual prompts)
+```
+
+### Running on Colab
+
+1. `python scripts/colab/make_bundle.py`, then upload `colab_bundle/code.zip` and `colab_bundle/data.zip` to `MyDrive/urdu_llm/`.
+2. Open `notebooks/run_all.ipynb` in Colab with a GPU runtime (A100 recommended) and use Runtime → Run all.
+   Optional Colab secrets: `ANTHROPIC_API_KEY` (judge) and `HF_TOKEN` (Hub upload); without them those steps are skipped.
+   Results, checkpoints and token pools are written to `MyDrive/urdu_llm/` and survive disconnects; after a disconnect,
+   Run all again and finished steps are skipped. It writes `MyDrive/urdu_llm/results.zip` (metrics, logs, figures,
+   generations; no weights).
+3. After changing code: re-run `make_bundle.py --code-only` and re-upload `code.zip`.
+   After editing `scripts/colab/build_notebooks.py`: re-run it to regenerate the notebook.
+
+The **profile** (`full_bf16` = full fine-tuning on A100/L4, `lora_t4` = LoRA r=64 on a T4) is chosen from the first GPU
+used and saved to `MyDrive/urdu_llm/profile.json`, so all ablation runs stay comparable.
+
+### Experimental design
+
+**RQ1 (Urdu share vs. English forgetting).** Three CPT runs (`cpt_ur50`, `cpt_ur75`, `cpt_ur95`) with the same token
+budget (50M full / 15M LoRA), seed, schedule and hyperparameters; only the Urdu:English token ratio changes. Mixtures are
+prefixes of the same shuffled token pools, so they are nested. Metrics: Urdu test perplexity (fluency) vs. English
+validation perplexity and optional ARC-Easy / HellaSwag / PIQA accuracy (forgetting). `cpt_ur75` is the default
+checkpoint carried into SFT: it is inside the brief's required 20-30% English replay range.
+
+**RQ2 (CPT→SFT vs. SFT only).** `sft_from_cpt` and `sft_from_base` use the same SFT recipe (60,480 conversations, 2 epochs,
+assistant-only loss, Qwen chat template, seed 4172026); only the initial weights differ. Compared on the 63-prompt bilingual
+set (QA / summarization / translation; Urdu and English) with a blind Claude judge, chrF++, and automatic language-consistency
+checks, against `Qwen2.5-0.5B` and `Qwen2.5-0.5B-Instruct`.
+
+### Local command reference
 
 ```powershell
-python -m unittest discover -p "test_*.py" -v
+python -m pip install -r requirements-train.txt
+python scripts/train/build_cpt_pools.py --urdu-max-tokens 50000000 --english-max-tokens 30000000
+python scripts/train/train_cpt.py --config configs/cpt/cpt_full_bf16.yaml --urdu-fraction 0.75 --run-name cpt_ur75
+python scripts/train/train_sft.py --config configs/sft/sft_full_bf16.yaml --init-model outputs/cpt/cpt_ur75/final --run-name sft_from_cpt
+python scripts/train/train_sft.py --config configs/sft/sft_full_bf16.yaml --init-model Qwen/Qwen2.5-0.5B --run-name sft_from_base
+python scripts/eval/perplexity.py --model base=Qwen/Qwen2.5-0.5B --model cpt_ur75=outputs/cpt/cpt_ur75/final
+python scripts/eval/generate.py --model cpt_sft=outputs/sft/sft_from_cpt/final --model sft_only=outputs/sft/sft_from_base/final
+python scripts/eval/judge.py            # needs: ant auth login   (or set ANTHROPIC_API_KEY)
+python scripts/eval/summarize_eval.py
+python scripts/report/make_figures.py
+python demo/app.py --model outputs/sft/sft_from_cpt/final
 ```
 
-### Step 2: Corpus Collection & Preparation (Part A)
-1. Collect Wikipedia articles via the MediaWiki Parsoid API (generates manifest evidence):
-```powershell
-python collect_ur_wikipedia.py --target-mib 80 --delay 0.05 --threads 4
-```
-2. Ingest all 3 sources, apply `normalize()`, deduplicate, filter, and partition into 98/1/1 splits:
-```powershell
-python prepare_corpus.py --raw-dir data/raw --out-dir data/processed --sources sources.csv --target-mib 520 --min-urdu-ratio 0.35 --min-urdu-chars 20 --seed 4172026
-```
-
-### Step 3: Train the BPE Tokenizer (Part B)
-Train the byte-level BPE tokenizer on `train.txt` to exactly 50,000 vocabulary size:
-
-```powershell
-python train_tokenizer.py data/processed/train.txt --vocab-size 50000 --out tokenizer.json
-```
-*Output: `Vocabulary size: 50,000`, `Merges: 49,743`, `Training wall time: ~352s`.*
-
-### Step 4: Encode the Corpus to Binary Arrays
-Encode `train.txt` and `val.txt` into flat `uint16` NumPy binary files:
-
-```powershell
-python encode_corpus.py --tokenizer tokenizer.json --train data/processed/train.txt --val data/processed/val.txt --out-dir data/processed
-```
-*Output: `train.bin` (72,127,369 IDs, 144,254,866 bytes) and `val.bin` (700,321 IDs, 1,400,770 bytes).*
-
-### Step 5: Run Empirical Analysis & Benchmark Evaluation (Part C)
-Generate analysis markdown, structured data, and plots comparing against GPT-2 and `o200k_base`:
-
-```powershell
-python analyze_tokenizer.py --tokenizer tokenizer.json --train data/processed/train.txt --test data/processed/test.txt --out analysis.md --json-out analysis_data.json
-```
-
-### Step 6: Compile the 4-Page PDF Report
-Compile the official academic PDF report using ReportLab:
-
-```powershell
-python build_report.py
-```
-*Output: `report.pdf` (exactly 4 pages).*
-
----
-
-## 5. Tokenizer Architecture & Specifications
-
-1. **Base Vocabulary:** 256 byte values (IDs 0–255). Every Unicode string is initially interpreted as UTF-8 bytes, ensuring an unknown token (`<unk>`) is impossible.
-2. **Special Token:** Reserved ID 256 for `<|endoftext|>`. It is never split, never takes part in pair counting, and never undergoes merges.
-3. **Merges:** IDs 257 to 49,999 (exactly 49,743 merges) learned in chronological order.
-4. **Pre-tokenization Pattern:**
-   ```python
-   PRETOKEN_PATTERN = r"<\|endoftext\|>| ?[\p{L}\p{M}\p{N}\u200c]+| ?[^\s\p{L}\p{M}\p{N}\u200c]+|\s+"
-   ```
-   - Preserves combining marks (`\p{M}`) and ZWNJ (`\u200C`) attached to Urdu letter stems.
-   - Attaches leading ASCII space (`0x20`) to the subsequent token (GPT-2 style).
-5. **Deterministic Tie-Breaking:** When two byte pairs possess identical frequencies, the pair with the lexicographically greater byte tuple `(tokens[pair[0]], tokens[pair[1]])` is selected, guaranteeing reproducible merges across platforms.
-6. **Lossless Round-Trip Guarantee:** `decode(encode(text)) == text` is strictly preserved for all Unicode characters.
-
----
-
-## 6. Empirical Benchmark Summary (Part C)
-
-| Benchmark Split / Input | Words | Custom Urdu BPE Tokens | Custom BPE (tok/w) | GPT-2 (tok/w) | o200k_base (tok/w) | Custom vs GPT-2 Adv. |
-|---|---:|---:|---:|---:|---:|---:|
-| **test.txt (Full Split)** | 713,196 | 772,919 | **1.084** | 5.594 | 1.521 | **+5.16×** |
-| **News** | 14 | 15 | **1.071** | 5.786 | 1.500 | **+5.40×** |
-| **Poetry** | 10 | 12 | **1.200** | 5.600 | 1.600 | **+4.67×** |
-| **Urdu with English** | 10 | 16 | **1.600** | 4.300 | 1.300 | **+2.69×** |
-| **Roman Urdu** | 12 | 31 | **2.583** | 2.083 | 1.667 | 0.81× |
-| **Numbers and Dates** | 13 | 26 | **2.000** | 6.000 | 2.077 | **+3.00×** |
-| **Diacritics** | 5 | 14 | **2.800** | 8.400 | 4.400 | **+3.00×** |
-| **Personal Names** | 9 | 11 | **1.222** | 6.000 | 1.889 | **+4.91×** |
-
-### Key Findings:
-- On native Urdu text (`test.txt`), the custom BPE tokenizer encodes text at **1.084 tokens/word**, eliminating the 5.16× "token tax" imposed by GPT-2 (5.594 tok/w) and exceeding multilingual state-of-the-art `o200k_base` (1.521 tok/w).
-- In a 2,048-token context window, our tokenizer fits **~1,890 full Urdu words**, compared to only **~366 words** with GPT-2's tokenizer.
+The judge defaults to `claude-opus-5-5` (`--judge-model` to change). About 250 judgments cost roughly a few US dollars.
+The older `configs/cpt/cpt.yaml`, `cpt_70_30.yaml` and `cpt_80_20.yaml` describe the data-preparation mixtures and are not
+read by the training scripts. Extra mixtures, such as 70/30 and 80/20, can be added with `--urdu-fraction 0.70` / `0.80`.

@@ -1,0 +1,18 @@
+# SFT profile for Colab T4: LoRA (all linear layers), fp16 base.
+tokenizer: "Qwen/Qwen2.5-0.5B"
+method: lora
+lora_r: 64
+lora_alpha: 128
+max_len: 1024
+epochs: 2
+lr: 2.0e-4
+per_device_batch: 4         # T4 16 GB: keep the longest (1024-token) batch small
+grad_accum: 16              # 64 conversations per optimizer step, same as the full profile
+warmup_fraction: 0.03
+weight_decay: 0.0
+eval_steps: 200
+save_steps: 200
+logging_steps: 20
+eval_per_language: 300
+gradient_checkpointing: true
+seed: 4172026

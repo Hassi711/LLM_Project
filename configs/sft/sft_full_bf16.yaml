@@ -1,0 +1,17 @@
+# SFT profile for Ampere+ GPUs (Colab A100 / L4): full fine-tuning, bf16 autocast.
+# Identical for both arms of RQ2 (base -> SFT vs CPT -> SFT); only --init-model changes.
+tokenizer: "Qwen/Qwen2.5-0.5B"
+method: full
+max_len: 1024
+epochs: 2
+lr: 2.0e-5
+per_device_batch: 8         # longest batch = 8 x 1024 tokens; fp32 logits ~5 GB (fits L4 24 GB / A100)
+grad_accum: 8               # 64 conversations per optimizer step (~945 steps / epoch)
+warmup_fraction: 0.03
+weight_decay: 0.0
+eval_steps: 200
+save_steps: 200
+logging_steps: 20
+eval_per_language: 400      # validation conversations per language label (ur / en / bilingual)
+gradient_checkpointing: true
+seed: 4172026

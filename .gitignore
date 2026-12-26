@@ -6,3 +6,9 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+colab_bundle/
+outputs/**/final/
+outputs/**/checkpoints/
+!data/processed/evaluation/
+data/processed/evaluation/*
+!data/processed/evaluation/eval_prompts.jsonl

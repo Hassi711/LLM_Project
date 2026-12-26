@@ -1,0 +1,97 @@
+"""Small helpers shared by data, training, and evaluation scripts."""
+from __future__ import annotations
+
+import json
+import random
+import re
+from pathlib import Path
+from typing import Iterable, Iterator
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+SEED = 4172026
+BASE_MODEL = "Qwen/Qwen2.5-0.5B"
+INSTRUCT_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
+
+# Qwen2.5 special tokens
+ENDOFTEXT = "<|endoftext|>"  # document separator / pad
+IM_END = "<|im_end|>"  # end of chat turn
+
+_ARABIC_SCRIPT = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]")
+_LATIN = re.compile(r"[A-Za-z]")
+
+
+def set_seed(seed: int = SEED) -> None:
+    import numpy as np
+    import torch
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+def read_jsonl(path: str | Path) -> Iterator[dict]:
+    with open(path, "r", encoding="utf-8") as handle:
+        for line in handle:
+            if line.strip():
+                yield json.loads(line)
+
+
+def write_jsonl(path: str | Path, records: Iterable[dict]) -> int:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        for record in records:
+            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+            count += 1
+    return count
+
+
+def write_json(path: str | Path, obj) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def urdu_script_ratio(text: str) -> float:
+    """Share of Arabic-script letters among Arabic-script + Latin letters (0 if neither)."""
+    arabic = len(_ARABIC_SCRIPT.findall(text))
+    latin = len(_LATIN.findall(text))
+    total = arabic + latin
+    return arabic / total if total else 0.0
+
+
+def detect_language(text: str, threshold: float = 0.5) -> str:
+    """Coarse script-based language id: 'ur', 'en', or 'unknown' (no letters)."""
+    arabic = len(_ARABIC_SCRIPT.findall(text))
+    latin = len(_LATIN.findall(text))
+    if arabic + latin == 0:
+        return "unknown"
+    return "ur" if arabic / (arabic + latin) >= threshold else "en"
+
+
+def stop_token_ids(tokenizer) -> list[int]:
+    ids = []
+    for token in (IM_END, ENDOFTEXT):
+        token_id = tokenizer.convert_tokens_to_ids(token)
+        if token_id is not None and token_id != tokenizer.unk_token_id:
+            ids.append(token_id)
+    return ids
+
+
+def pick_dtype():
+    """bf16 on Ampere+ GPUs, fp16 on older GPUs (T4), fp32 on CPU."""
+    import torch
+
+    if torch.cuda.is_available():
+        return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    return torch.float32
+
+
+def load_yaml(path: str | Path) -> dict:
+    import yaml
+
+    with open(path, "r", encoding="utf-8") as handle:
+        return yaml.safe_load(handle) or {}
