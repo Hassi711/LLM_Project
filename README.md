@@ -165,7 +165,7 @@ data/processed/evaluation/  eval_prompts.jsonl (63 held-out bilingual prompts)
 
 1. `python scripts/colab/make_bundle.py`, then upload `colab_bundle/code.zip` and `colab_bundle/data.zip` to `MyDrive/urdu_llm/`.
 2. Open `notebooks/run_all.ipynb` in Colab with a GPU runtime (A100 recommended) and use Runtime → Run all.
-   Optional Colab secrets: `ANTHROPIC_API_KEY` (judge) and `HF_TOKEN` (Hub upload); without them those steps are skipped.
+   The judge runs free on the Colab GPU (Qwen2.5-14B/7B-Instruct). Optional Colab secret: `HF_TOKEN` (Hub upload).
    Results, checkpoints and token pools are written to `MyDrive/urdu_llm/` and survive disconnects; after a disconnect,
    Run all again and finished steps are skipped. It writes `MyDrive/urdu_llm/results.zip` (metrics, logs, figures,
    generations; no weights).
@@ -185,7 +185,7 @@ checkpoint carried into SFT: it is inside the brief's required 20-30% English re
 
 **RQ2 (CPT→SFT vs. SFT only).** `sft_from_cpt` and `sft_from_base` use the same SFT recipe (60,480 conversations, 2 epochs,
 assistant-only loss, Qwen chat template, seed 4172026); only the initial weights differ. Compared on the 63-prompt bilingual
-set (QA / summarization / translation; Urdu and English) with a blind Claude judge, chrF++, and automatic language-consistency
+set (QA / summarization / translation; Urdu and English) with a blind LLM judge (Qwen2.5-14B-Instruct, run locally), chrF++, and automatic language-consistency
 checks, against `Qwen2.5-0.5B` and `Qwen2.5-0.5B-Instruct`.
 
 ### Local command reference
@@ -198,12 +198,12 @@ python scripts/train/train_sft.py --config configs/sft/sft_full_bf16.yaml --init
 python scripts/train/train_sft.py --config configs/sft/sft_full_bf16.yaml --init-model Qwen/Qwen2.5-0.5B --run-name sft_from_base
 python scripts/eval/perplexity.py --model base=Qwen/Qwen2.5-0.5B --model cpt_ur75=outputs/cpt/cpt_ur75/final
 python scripts/eval/generate.py --model cpt_sft=outputs/sft/sft_from_cpt/final --model sft_only=outputs/sft/sft_from_base/final
-python scripts/eval/judge.py            # needs: ant auth login   (or set ANTHROPIC_API_KEY)
+python scripts/eval/judge.py --judge-model Qwen/Qwen2.5-14B-Instruct   # free, local GPU (7B / --load-4bit on smaller GPUs)
 python scripts/eval/summarize_eval.py
 python scripts/report/make_figures.py
 python demo/app.py --model outputs/sft/sft_from_cpt/final
 ```
 
-The judge defaults to `claude-opus-5-5` (`--judge-model` to change). About 250 judgments cost roughly a few US dollars.
+The judge runs an open model locally by default (free). `--backend claude` uses the paid Claude API instead.
 The older `configs/cpt/cpt.yaml`, `cpt_70_30.yaml` and `cpt_80_20.yaml` describe the data-preparation mixtures and are not
 read by the training scripts. Extra mixtures, such as 70/30 and 80/20, can be added with `--urdu-fraction 0.70` / `0.80`.

@@ -69,7 +69,7 @@ reference answer. (`data/processed/evaluation/eval_prompts.jsonl`, built by `scr
 * **Evaluation:** (i) token-level perplexity on the Urdu test split and English validation split (same tokenizer for all models,
   so values are comparable); (ii) optional zero-shot ARC-Easy / HellaSwag / PIQA (1,000 examples each, lm-evaluation-harness);
   (iii) greedy decoding (repetition penalty 1.1, ≤512 new tokens) on the 63 prompts, scored by a blind pointwise LLM judge
-  (`claude-opus-5-5`, rubric: correctness 1–5, fluency 1–5, instruction following 1–5, language consistency 0/1,
+  (Qwen2.5-14B-Instruct, an open model run locally; **[RESULT: confirm the judge actually used, from `judge_model` in judgments.jsonl]**; rubric: correctness 1–5, fluency 1–5, instruction following 1–5, language consistency 0/1,
   hallucination yes/no, overall 1–10); (iv) chrF++ on translation; (v) script-based language consistency.
 
 ## 4. Results
@@ -122,7 +122,7 @@ about 0.5 points are within noise.)
 ## 6. Limitations
 
 0.5B capacity; a single seed per configuration (no variance estimate across seeds); a small evaluation set (63 prompts);
-a largely synthetic SFT source (GPT-4o-generated `urdu-instruct`); an LLM judge used as a proxy for human evaluation;
+a largely synthetic SFT source (GPT-4o-generated `urdu-instruct`); an LLM judge used as a proxy for human evaluation, and one from the same model family (Qwen) as the systems it grades, which risks self-preference bias, with limited Urdu fluency of its own;
 the Urdu-heavy tokenizer cost (2.3× English); a modest CPT budget compared with pre-training scale.
 
 ## 7. Reproducibility

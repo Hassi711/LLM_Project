@@ -86,15 +86,16 @@ def nb_all():
 
 1. Continual pre-training (CPT): three runs at 50 / 75 / 95% Urdu (RQ1)
 2. Supervised fine-tuning (SFT): from the 75% CPT model and from the base model (RQ2)
-3. Evaluation: perplexity, English benchmarks, generations, LLM judge, summary tables
+3. Evaluation: perplexity, English benchmarks, generations, LLM judge (free, local), summary tables
 4. Pack the results into `MyDrive/urdu_llm/results.zip` (send this back for the report)
 5. Optional: upload to the Hugging Face Hub, then the live demo
 
 **If the session disconnects, just Run all again.** Finished steps are skipped, so it carries on where it stopped
 (an interrupted training run restarts; on a T4 it resumes from its last checkpoint).
 
-**Before you start:** upload `code.zip` and `data.zip` to `MyDrive/urdu_llm/`. Optional Colab secrets (key icon on the left):
-`ANTHROPIC_API_KEY` for the judge, `HF_TOKEN` (write access) for the Hub upload. Without them those steps are skipped.
+**Before you start:** upload `code.zip` and `data.zip` to `MyDrive/urdu_llm/`. Nothing here costs money beyond Colab:
+the judge is an open model run on this GPU. Optional Colab secret (key icon on the left): `HF_TOKEN` (write access)
+for the Hub upload; without it that step is skipped.
 
 The profile (full fine-tuning on A100/L4, LoRA on T4) is chosen from the first GPU and stored on Drive, so all runs stay comparable.
 '''),
@@ -195,15 +196,24 @@ for m, df in gens.items():
     view[m] = df['response'].str.slice(0, 300)
 display(view.head(10))
 '''),
-        md('## 3.4 LLM-as-a-Judge (Claude; about 250 calls, a few dollars)\nSkipped if the `ANTHROPIC_API_KEY` secret is not set. You can also run `scripts/eval/judge.py` on your own machine later.'),
+        md('## 3.4 LLM-as-a-Judge (free: an open model on this GPU)\nBlind, pointwise rubric scoring of the 252 responses. The judge is Qwen2.5-14B-Instruct on a 40 GB+ GPU (A100), Qwen2.5-7B-Instruct otherwise (4-bit on a T4). About 15-30 min. If an `ANTHROPIC_API_KEY` secret exists, Claude is used instead.'),
         code('''
 key = secret('ANTHROPIC_API_KEY')
 if key:
     !pip -q install "anthropic>=2.25.0"
     os.environ['ANTHROPIC_API_KEY'] = key
-    !python scripts/eval/judge.py
+    !python scripts/eval/judge.py --backend claude
 else:
-    print('[skip] no ANTHROPIC_API_KEY secret: judge not run')
+    mem_gb = torch.cuda.get_device_properties(0).total_memory / 2**30
+    if mem_gb >= 38:
+        JUDGE, Q = 'Qwen/Qwen2.5-14B-Instruct', ''
+    elif mem_gb >= 20:
+        JUDGE, Q = 'Qwen/Qwen2.5-7B-Instruct', ''
+    else:
+        !pip -q install bitsandbytes
+        JUDGE, Q = 'Qwen/Qwen2.5-7B-Instruct', '--load-4bit'
+    print(f'{mem_gb:.0f} GB GPU -> judge {JUDGE} {Q}')
+    !python scripts/eval/judge.py --judge-model {JUDGE} {Q}
 '''),
         md('## 3.5 Summary tables and figures'),
         code('''
