@@ -1,0 +1,10 @@
+{
+  "source": "databricks/databricks-dolly-15k",
+  "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+  "splits": {
+    "train": 15011
+  },
+  "files": [
+    "data\\raw\\sft\\databricks--databricks-dolly-15k\\train.jsonl"
+  ]
+}

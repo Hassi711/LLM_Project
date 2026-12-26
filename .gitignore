@@ -1,8 +1,13 @@
+﻿# Python environments and cache
 .venv/
+venv/
 __pycache__/
-*.pyc
-work/
-data/raw/*
-!data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
+*.py[cod]
+
+# Private credentials - never upload
+.env
+.env.*
+!.env.example
+
+# Exclude temporary working database only
+work/corpus_work.sqlite3

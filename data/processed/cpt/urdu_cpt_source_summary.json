@@ -1,0 +1,23 @@
+{
+  "train": {
+    "documents": 112559,
+    "words": 67597701,
+    "dataset_size_bytes": 549416799,
+    "source": "C:\\Users\\HP\\Desktop\\Project\\LLM+assignment_1\\data\\processed\\train.txt",
+    "fixed_seed": 4172026
+  },
+  "val": {
+    "documents": 1148,
+    "words": 668160,
+    "dataset_size_bytes": 5395265,
+    "source": "C:\\Users\\HP\\Desktop\\Project\\LLM+assignment_1\\data\\processed\\val.txt",
+    "fixed_seed": 4172026
+  },
+  "test": {
+    "documents": 1150,
+    "words": 713196,
+    "dataset_size_bytes": 5764059,
+    "source": "C:\\Users\\HP\\Desktop\\Project\\LLM+assignment_1\\data\\processed\\test.txt",
+    "fixed_seed": 4172026
+  }
+}
