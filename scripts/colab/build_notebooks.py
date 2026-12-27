@@ -215,6 +215,7 @@ else:
         code('''
 if RUN_LM_EVAL:
     !pip -q install lm-eval==0.4.9
+    !python scripts/eval/patch_lm_eval.py
     bench = {n: MODELS[n] for n in ('base', 'cpt_ur50', 'cpt_ur75', 'cpt_ur95')}
     for name, path in bench.items():
         if glob.glob(f'outputs/evaluation/lm_eval/{name}/**/results_*.json', recursive=True):

@@ -92,6 +92,7 @@ if not (PROJ / 'outputs').exists():
 os.chdir(PROJ)
 print('finished runs found:', sorted(Path(p).parts[2] for p in glob.glob('outputs/*/*/final/config.json')))
 !pip -q install transformers==5.21.0 peft==0.22.0 accelerate==1.15.0 datasets==5.1.0 sacrebleu==2.6.0 bitsandbytes lm-eval==0.4.9
+!python scripts/eval/patch_lm_eval.py
 '''),
     code('''
 #@title GPU + profile (forced to lora_t4, the profile every Colab run used)
