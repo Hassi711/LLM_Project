@@ -1,0 +1,85 @@
+{
+  "run_name": "sft_from_cpt",
+  "args": {
+    "init_model": "outputs/cpt/cpt_ur75/final",
+    "tokenizer": "Qwen/Qwen2.5-0.5B",
+    "method": "lora",
+    "max_len": 1024,
+    "epochs": 1,
+    "lr": 0.0002,
+    "per_device_batch": 4,
+    "grad_accum": 16,
+    "warmup_fraction": 0.03,
+    "weight_decay": 0.0,
+    "eval_steps": 200,
+    "save_steps": 200,
+    "logging_steps": 20,
+    "eval_per_language": 300,
+    "lora_r": 64,
+    "lora_alpha": 128,
+    "gradient_checkpointing": true,
+    "max_steps": -1,
+    "checkpoint_dir": null,
+    "keep_checkpoints": false,
+    "force": false,
+    "train_limit": null,
+    "seed": 4172026,
+    "report_to": "none",
+    "train_file": "/content/proj/data/processed/sft/train.jsonl",
+    "validation_file": "/content/proj/data/processed/sft/validation.jsonl",
+    "output_root": "/content/proj/outputs/sft",
+    "run_name": "sft_from_cpt",
+    "config": "configs/sft/sft_lora_t4.yaml"
+  },
+  "train_stats": {
+    "records": 60480,
+    "kept": 60376,
+    "truncated": 176,
+    "dropped_no_supervised_tokens": 104,
+    "tokens": 8068096,
+    "supervised_tokens": 3681930
+  },
+  "eval_stats": {
+    "ur": {
+      "records": 300,
+      "kept": 300,
+      "truncated": 0,
+      "dropped_no_supervised_tokens": 0,
+      "tokens": 39477,
+      "supervised_tokens": 20462
+    },
+    "en": {
+      "records": 300,
+      "kept": 297,
+      "truncated": 6,
+      "dropped_no_supervised_tokens": 3,
+      "tokens": 59243,
+      "supervised_tokens": 26289
+    },
+    "bilingual": {
+      "records": 300,
+      "kept": 300,
+      "truncated": 0,
+      "dropped_no_supervised_tokens": 0,
+      "tokens": 29541,
+      "supervised_tokens": 9819
+    }
+  },
+  "parameters": {
+    "total": 529225600,
+    "trainable": 35192832,
+    "trainable_pct": 6.649873324344099
+  },
+  "global_step": 944,
+  "final_eval": {
+    "eval_ur_loss": 0.9337528347969055,
+    "eval_ur_step": 944,
+    "eval_en_loss": 2.0828135013580322,
+    "eval_en_step": 944,
+    "eval_bilingual_loss": 1.0090274810791016,
+    "eval_bilingual_step": 944
+  },
+  "eval_ur_ppl": 2.5440386419210834,
+  "eval_en_ppl": 8.027021209036391,
+  "eval_bilingual_ppl": 2.7429321640449564
+}

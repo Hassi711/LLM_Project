@@ -1,0 +1,170 @@
+{
+  "base": {
+    "model_path": "Qwen/Qwen2.5-0.5B",
+    "urdu_test": {
+      "ppl": 16.054712457574336,
+      "nll_per_token": 2.7760024175445532,
+      "tokens": 2112495,
+      "blocks": 2065,
+      "seconds": 162.6
+    },
+    "urdu_validation": {
+      "ppl": 16.56109920248912,
+      "nll_per_token": 2.807056523716164,
+      "tokens": 1971321,
+      "blocks": 1927,
+      "seconds": 165.5
+    },
+    "english_validation": {
+      "ppl": 18.517119921905667,
+      "nll_per_token": 2.9186957053486715,
+      "tokens": 695640,
+      "blocks": 680,
+      "seconds": 58.4
+    }
+  },
+  "instruct": {
+    "model_path": "Qwen/Qwen2.5-0.5B-Instruct",
+    "urdu_test": {
+      "ppl": 17.06177049534135,
+      "nll_per_token": 2.836840317179375,
+      "tokens": 2112495,
+      "blocks": 2065,
+      "seconds": 177.6
+    },
+    "urdu_validation": {
+      "ppl": 17.58388708914571,
+      "nll_per_token": 2.866982976413722,
+      "tokens": 1971321,
+      "blocks": 1927,
+      "seconds": 165.0
+    },
+    "english_validation": {
+      "ppl": 19.67763081470298,
+      "nll_per_token": 2.9794824989454405,
+      "tokens": 695640,
+      "blocks": 680,
+      "seconds": 57.9
+    }
+  },
+  "cpt_ur75": {
+    "model_path": "outputs/cpt/cpt_ur75/final",
+    "urdu_test": {
+      "ppl": 7.351690690090752,
+      "nll_per_token": 1.9949303126355402,
+      "tokens": 2112495,
+      "blocks": 2065,
+      "seconds": 177.6
+    },
+    "urdu_validation": {
+      "ppl": 7.308482686673021,
+      "nll_per_token": 1.9890356854141207,
+      "tokens": 1971321,
+      "blocks": 1927,
+      "seconds": 164.9
+    },
+    "english_validation": {
+      "ppl": 18.194162490084754,
+      "nll_per_token": 2.9011008003309002,
+      "tokens": 695640,
+      "blocks": 680,
+      "seconds": 58.2
+    }
+  },
+  "sft_only": {
+    "model_path": "outputs/sft/sft_from_base/final",
+    "urdu_test": {
+      "ppl": 13.045829702844243,
+      "nll_per_token": 2.568468519697125,
+      "tokens": 2112495,
+      "blocks": 2065,
+      "seconds": 177.6
+    },
+    "urdu_validation": {
+      "ppl": 13.320821745885562,
+      "nll_per_token": 2.589328355843382,
+      "tokens": 1971321,
+      "blocks": 1927,
+      "seconds": 164.9
+    },
+    "english_validation": {
+      "ppl": 20.291805663690518,
+      "nll_per_token": 3.010217142667184,
+      "tokens": 695640,
+      "blocks": 680,
+      "seconds": 58.0
+    }
+  },
+  "cpt_sft": {
+    "model_path": "outputs/sft/sft_from_cpt/final",
+    "urdu_test": {
+      "ppl": 9.589368795976991,
+      "nll_per_token": 2.260655067748681,
+      "tokens": 2112495,
+      "blocks": 2065,
+      "seconds": 177.6
+    },
+    "urdu_validation": {
+      "ppl": 9.664563892980139,
+      "nll_per_token": 2.26846598934325,
+      "tokens": 1971321,
+      "blocks": 1927,
+      "seconds": 165.1
+    },
+    "english_validation": {
+      "ppl": 19.8813788713196,
+      "nll_per_token": 2.9897835585474795,
+      "tokens": 695640,
+      "blocks": 680,
+      "seconds": 57.9
+    }
+  },
+  "cpt_ur50": {
+    "model_path": "outputs/cpt/cpt_ur50/final",
+    "urdu_test": {
+      "ppl": 7.768793757328116,
+      "nll_per_token": 2.050114908740908,
+      "tokens": 2112495,
+      "blocks": 2065,
+      "seconds": 349.7
+    },
+    "urdu_validation": {
+      "ppl": 7.722795949535772,
+      "nll_per_token": 2.0441764680980814,
+      "tokens": 1971321,
+      "blocks": 1927,
+      "seconds": 326.2
+    },
+    "english_validation": {
+      "ppl": 18.009718193098305,
+      "nll_per_token": 2.8909115118193767,
+      "tokens": 695640,
+      "blocks": 680,
+      "seconds": 115.5
+    }
+  },
+  "cpt_ur95": {
+    "model_path": "outputs/cpt/cpt_ur95/final",
+    "urdu_test": {
+      "ppl": 7.086273878240516,
+      "nll_per_token": 1.9581596563089128,
+      "tokens": 2112495,
+      "blocks": 2065,
+      "seconds": 349.8
+    },
+    "urdu_validation": {
+      "ppl": 7.054301649120419,
+      "nll_per_token": 1.9536375937462271,
+      "tokens": 1971321,
+      "blocks": 1927,
+      "seconds": 326.2
+    },
+    "english_validation": {
+      "ppl": 18.675852766510953,
+      "nll_per_token": 2.9272313935110565,
+      "tokens": 695640,
+      "blocks": 680,
+      "seconds": 115.0
+    }
+  }
+}

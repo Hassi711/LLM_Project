@@ -1,0 +1,346 @@
+{
+  "automatic": {
+    "base": {
+      "n": 63,
+      "language_consistency": 0.619,
+      "language_consistency_by_expected": {
+        "ur": 0.545,
+        "en": 0.7
+      },
+      "chrf_translation": {
+        "tr_en_ur": 0.89,
+        "tr_ur_en": 1.39
+      },
+      "hit_max_tokens_rate": 0.54,
+      "mean_new_tokens": 324.063
+    },
+    "instruct": {
+      "n": 63,
+      "language_consistency": 0.73,
+      "language_consistency_by_expected": {
+        "ur": 0.636,
+        "en": 0.833
+      },
+      "chrf_translation": {
+        "tr_en_ur": 4.97,
+        "tr_ur_en": 5.53
+      },
+      "hit_max_tokens_rate": 0.27,
+      "mean_new_tokens": 238.206
+    },
+    "sft_only": {
+      "n": 63,
+      "language_consistency": 0.984,
+      "language_consistency_by_expected": {
+        "ur": 0.97,
+        "en": 1.0
+      },
+      "chrf_translation": {
+        "tr_en_ur": 31.35,
+        "tr_ur_en": 70.5
+      },
+      "hit_max_tokens_rate": 0.111,
+      "mean_new_tokens": 111.381
+    },
+    "cpt_sft": {
+      "n": 63,
+      "language_consistency": 1.0,
+      "language_consistency_by_expected": {
+        "ur": 1.0,
+        "en": 1.0
+      },
+      "chrf_translation": {
+        "tr_en_ur": 26.74,
+        "tr_ur_en": 62.67
+      },
+      "hit_max_tokens_rate": 0.063,
+      "mean_new_tokens": 106.905
+    }
+  },
+  "judge": {
+    "base": {
+      "overall": 2.556,
+      "correctness": 1.524,
+      "fluency": 2.302,
+      "instruction_following": 1.635,
+      "language_consistency": 0.667,
+      "hallucination": 0.222,
+      "overall_sem": 0.245,
+      "n": 63,
+      "by_category": {
+        "qa": 3.208,
+        "summarization": 2.211,
+        "translation": 2.1
+      },
+      "by_expected_language": {
+        "ur": 1.909,
+        "en": 3.267
+      }
+    },
+    "instruct": {
+      "overall": 3.635,
+      "correctness": 2.032,
+      "fluency": 3.365,
+      "instruction_following": 2.27,
+      "language_consistency": 0.794,
+      "hallucination": 0.349,
+      "overall_sem": 0.35,
+      "n": 63,
+      "by_category": {
+        "qa": 4.208,
+        "summarization": 4.316,
+        "translation": 2.3
+      },
+      "by_expected_language": {
+        "ur": 2.0,
+        "en": 5.433
+      }
+    },
+    "sft_only": {
+      "overall": 4.857,
+      "correctness": 2.46,
+      "fluency": 4.048,
+      "instruction_following": 3.317,
+      "language_consistency": 0.984,
+      "hallucination": 0.444,
+      "overall_sem": 0.299,
+      "n": 63,
+      "by_category": {
+        "qa": 4.083,
+        "summarization": 4.474,
+        "translation": 6.15
+      },
+      "by_expected_language": {
+        "ur": 3.939,
+        "en": 5.867
+      }
+    },
+    "cpt_sft": {
+      "overall": 5.222,
+      "correctness": 2.667,
+      "fluency": 4.317,
+      "instruction_following": 3.444,
+      "language_consistency": 0.968,
+      "hallucination": 0.317,
+      "overall_sem": 0.328,
+      "n": 63,
+      "by_category": {
+        "qa": 4.708,
+        "summarization": 4.789,
+        "translation": 6.25
+      },
+      "by_expected_language": {
+        "ur": 4.303,
+        "en": 6.233
+      }
+    }
+  },
+  "win_rates": {
+    "base_vs_instruct": {
+      "wins": 11,
+      "ties": 20,
+      "losses": 32,
+      "n": 63
+    },
+    "base_vs_sft_only": {
+      "wins": 8,
+      "ties": 9,
+      "losses": 46,
+      "n": 63
+    },
+    "base_vs_cpt_sft": {
+      "wins": 6,
+      "ties": 11,
+      "losses": 46,
+      "n": 63
+    },
+    "instruct_vs_sft_only": {
+      "wins": 18,
+      "ties": 10,
+      "losses": 35,
+      "n": 63
+    },
+    "instruct_vs_cpt_sft": {
+      "wins": 16,
+      "ties": 13,
+      "losses": 34,
+      "n": 63
+    },
+    "sft_only_vs_cpt_sft": {
+      "wins": 13,
+      "ties": 28,
+      "losses": 22,
+      "n": 63
+    }
+  },
+  "perplexity": {
+    "base": {
+      "model_path": "Qwen/Qwen2.5-0.5B",
+      "urdu_test": {
+        "ppl": 16.054712457574336,
+        "nll_per_token": 2.7760024175445532,
+        "tokens": 2112495,
+        "blocks": 2065,
+        "seconds": 162.6
+      },
+      "urdu_validation": {
+        "ppl": 16.56109920248912,
+        "nll_per_token": 2.807056523716164,
+        "tokens": 1971321,
+        "blocks": 1927,
+        "seconds": 165.5
+      },
+      "english_validation": {
+        "ppl": 18.517119921905667,
+        "nll_per_token": 2.9186957053486715,
+        "tokens": 695640,
+        "blocks": 680,
+        "seconds": 58.4
+      }
+    },
+    "instruct": {
+      "model_path": "Qwen/Qwen2.5-0.5B-Instruct",
+      "urdu_test": {
+        "ppl": 17.06177049534135,
+        "nll_per_token": 2.836840317179375,
+        "tokens": 2112495,
+        "blocks": 2065,
+        "seconds": 177.6
+      },
+      "urdu_validation": {
+        "ppl": 17.58388708914571,
+        "nll_per_token": 2.866982976413722,
+        "tokens": 1971321,
+        "blocks": 1927,
+        "seconds": 165.0
+      },
+      "english_validation": {
+        "ppl": 19.67763081470298,
+        "nll_per_token": 2.9794824989454405,
+        "tokens": 695640,
+        "blocks": 680,
+        "seconds": 57.9
+      }
+    },
+    "cpt_ur75": {
+      "model_path": "outputs/cpt/cpt_ur75/final",
+      "urdu_test": {
+        "ppl": 7.351690690090752,
+        "nll_per_token": 1.9949303126355402,
+        "tokens": 2112495,
+        "blocks": 2065,
+        "seconds": 177.6
+      },
+      "urdu_validation": {
+        "ppl": 7.308482686673021,
+        "nll_per_token": 1.9890356854141207,
+        "tokens": 1971321,
+        "blocks": 1927,
+        "seconds": 164.9
+      },
+      "english_validation": {
+        "ppl": 18.194162490084754,
+        "nll_per_token": 2.9011008003309002,
+        "tokens": 695640,
+        "blocks": 680,
+        "seconds": 58.2
+      }
+    },
+    "sft_only": {
+      "model_path": "outputs/sft/sft_from_base/final",
+      "urdu_test": {
+        "ppl": 13.045829702844243,
+        "nll_per_token": 2.568468519697125,
+        "tokens": 2112495,
+        "blocks": 2065,
+        "seconds": 177.6
+      },
+      "urdu_validation": {
+        "ppl": 13.320821745885562,
+        "nll_per_token": 2.589328355843382,
+        "tokens": 1971321,
+        "blocks": 1927,
+        "seconds": 164.9
+      },
+      "english_validation": {
+        "ppl": 20.291805663690518,
+        "nll_per_token": 3.010217142667184,
+        "tokens": 695640,
+        "blocks": 680,
+        "seconds": 58.0
+      }
+    },
+    "cpt_sft": {
+      "model_path": "outputs/sft/sft_from_cpt/final",
+      "urdu_test": {
+        "ppl": 9.589368795976991,
+        "nll_per_token": 2.260655067748681,
+        "tokens": 2112495,
+        "blocks": 2065,
+        "seconds": 177.6
+      },
+      "urdu_validation": {
+        "ppl": 9.664563892980139,
+        "nll_per_token": 2.26846598934325,
+        "tokens": 1971321,
+        "blocks": 1927,
+        "seconds": 165.1
+      },
+      "english_validation": {
+        "ppl": 19.8813788713196,
+        "nll_per_token": 2.9897835585474795,
+        "tokens": 695640,
+        "blocks": 680,
+        "seconds": 57.9
+      }
+    },
+    "cpt_ur50": {
+      "model_path": "outputs/cpt/cpt_ur50/final",
+      "urdu_test": {
+        "ppl": 7.768793757328116,
+        "nll_per_token": 2.050114908740908,
+        "tokens": 2112495,
+        "blocks": 2065,
+        "seconds": 349.7
+      },
+      "urdu_validation": {
+        "ppl": 7.722795949535772,
+        "nll_per_token": 2.0441764680980814,
+        "tokens": 1971321,
+        "blocks": 1927,
+        "seconds": 326.2
+      },
+      "english_validation": {
+        "ppl": 18.009718193098305,
+        "nll_per_token": 2.8909115118193767,
+        "tokens": 695640,
+        "blocks": 680,
+        "seconds": 115.5
+      }
+    },
+    "cpt_ur95": {
+      "model_path": "outputs/cpt/cpt_ur95/final",
+      "urdu_test": {
+        "ppl": 7.086273878240516,
+        "nll_per_token": 1.9581596563089128,
+        "tokens": 2112495,
+        "blocks": 2065,
+        "seconds": 349.8
+      },
+      "urdu_validation": {
+        "ppl": 7.054301649120419,
+        "nll_per_token": 1.9536375937462271,
+        "tokens": 1971321,
+        "blocks": 1927,
+        "seconds": 326.2
+      },
+      "english_validation": {
+        "ppl": 18.675852766510953,
+        "nll_per_token": 2.9272313935110565,
+        "tokens": 695640,
+        "blocks": 680,
+        "seconds": 115.0
+      }
+    }
+  }
+}
