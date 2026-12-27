@@ -1,0 +1,19 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B",
+  "seed": 4172026,
+  "urdu_proportion_target": 0.75,
+  "english_proportion_target": 0.25,
+  "qwen_token_counts": {
+    "ur": 201759622,
+    "en": 67252828
+  },
+  "qwen_token_language_distribution": {
+    "ur": 0.7500010575718707,
+    "en": 0.24999894242812926
+  },
+  "documents": {
+    "ur": 112559,
+    "en": 95660
+  },
+  "end_of_document_separator": "<|endoftext|>"
+}

@@ -1,0 +1,9 @@
+data/processed/train.bin filter=lfs diff=lfs merge=lfs -text
+data/processed/train.txt filter=lfs diff=lfs merge=lfs -text
+data/processed/cpt/train.jsonl filter=lfs diff=lfs merge=lfs -text
+data/processed/cpt/urdu_train.jsonl filter=lfs diff=lfs merge=lfs -text
+data/processed/sft/qwen_preprocessed/train.jsonl filter=lfs diff=lfs merge=lfs -text
+data/raw/ufal-urmonocorp.txt.gz filter=lfs diff=lfs merge=lfs -text
+data/raw/urdu-news-dataset-1M.csv filter=lfs diff=lfs merge=lfs -text
+data/raw/urwiki_api.jsonl filter=lfs diff=lfs merge=lfs -text
+data/raw/english/train.txt filter=lfs diff=lfs merge=lfs -text

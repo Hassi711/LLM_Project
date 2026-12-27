@@ -1,0 +1,12 @@
+{
+  "source": "nassimjp/urdu-instruct",
+  "revision": "65cc74084eb7fa4ef6f85ac10058e336672f7b60",
+  "splits": {
+    "train": 51686,
+    "test": 1084
+  },
+  "files": [
+    "data\\raw\\sft\\nassimjp--urdu-instruct\\train.jsonl",
+    "data\\raw\\sft\\nassimjp--urdu-instruct\\test.jsonl"
+  ]
+}

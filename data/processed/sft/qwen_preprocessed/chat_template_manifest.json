@@ -1,0 +1,24 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B",
+  "chat_template_present": true,
+  "original_qwen_tokenizer": true,
+  "assistant_only_loss_masking": true,
+  "padding_masking_supported": true,
+  "splits": {
+    "train": {
+      "records": 60480,
+      "total_input_tokens": 8297049,
+      "average_input_tokens": 137.18665674603176
+    },
+    "validation": {
+      "records": 3359,
+      "total_input_tokens": 466195,
+      "average_input_tokens": 138.78981839833284
+    },
+    "test": {
+      "records": 4443,
+      "total_input_tokens": 581444,
+      "average_input_tokens": 130.8674319153725
+    }
+  }
+}

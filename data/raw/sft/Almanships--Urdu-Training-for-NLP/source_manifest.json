@@ -1,0 +1,10 @@
+{
+  "source": "Almanships/Urdu-Training-for-NLP",
+  "revision": "1768be8454719df483977d17610519e4869b2e72",
+  "splits": {
+    "train": 578
+  },
+  "files": [
+    "data\\raw\\sft\\Almanships--Urdu-Training-for-NLP\\train.jsonl"
+  ]
+}

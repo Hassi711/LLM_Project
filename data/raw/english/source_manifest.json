@@ -1,0 +1,22 @@
+{
+  "dataset": "HuggingFaceFW/fineweb",
+  "config": "CC-MAIN-2024-10",
+  "revision": "9bb295ddab0e05d785b879661af7260fed5140fc",
+  "license": "ODC-BY-1.0",
+  "source_url": "https://huggingface.co/datasets/HuggingFaceFW/fineweb",
+  "text_field": "text",
+  "requested_max_documents": 100000,
+  "validation_fraction": 0.01,
+  "fixed_seed": 4172026,
+  "download_requested": true,
+  "downloaded_at_utc": "2026-12-26T02:14:06.233434+00:00",
+  "status": "downloaded_and_cleaned",
+  "train_file": "C:\\Users\\HP\\Desktop\\Project\\LLM+assignment_1\\data\\raw\\english\\train.txt",
+  "validation_file": "C:\\Users\\HP\\Desktop\\Project\\LLM+assignment_1\\data\\raw\\english\\val.txt",
+  "documents": {
+    "train": 98969,
+    "val": 1031
+  },
+  "deduplication": "exact SHA-256 after NFC and whitespace cleaning",
+  "end_of_document_separator": "<|endoftext|>"
+}

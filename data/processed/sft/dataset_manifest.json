@@ -1,0 +1,40 @@
+{
+  "seed": 4172026,
+  "files": {
+    "train": "C:\\Users\\HP\\Desktop\\Project\\LLM+assignment_1\\data\\processed\\sft\\train.jsonl",
+    "validation": "C:\\Users\\HP\\Desktop\\Project\\LLM+assignment_1\\data\\processed\\sft\\validation.jsonl",
+    "test": "C:\\Users\\HP\\Desktop\\Project\\LLM+assignment_1\\data\\processed\\sft\\test.jsonl"
+  },
+  "sources": {
+    "nassimjp/urdu-instruct": {
+      "original": 52770,
+      "retained": 52767,
+      "url": "https://huggingface.co/datasets/nassimjp/urdu-instruct",
+      "license": "CC-BY-SA-4.0"
+    },
+    "Almanships/Urdu-Training-for-NLP": {
+      "original": 578,
+      "retained": 553,
+      "url": "https://huggingface.co/datasets/Almanships/Urdu-Training-for-NLP",
+      "license": "Apache-2.0"
+    },
+    "databricks/databricks-dolly-15k": {
+      "original": 15011,
+      "retained": 14962,
+      "url": "https://huggingface.co/datasets/databricks/databricks-dolly-15k",
+      "license": "CC-BY-SA-3.0"
+    }
+  },
+  "schema": [
+    "messages",
+    "language",
+    "prompt_language",
+    "response_language",
+    "task_type",
+    "source",
+    "source_id",
+    "source_revision",
+    "license"
+  ],
+  "split_policy": "Nassim test split preserved when available; remaining deduplicated records split 90/5/5."
+}
