@@ -59,6 +59,27 @@ out = model.generate(ids, max_new_tokens=256, eos_token_id=[tok.convert_tokens_t
 print(tok.decode(out[0, ids.shape[1]:], skip_special_tokens=True))
 ```
 
+**Ending a turn.** LoRA training kept the embeddings frozen, so the model rarely emits `<|im_end|>` itself. Without a stop rule
+it keeps generating until `max_new_tokens`. Our evaluation and demo end the turn when the next-token distribution collapses
+(top probability < 0.02); add this logits processor to `generate(..., logits_processor=LogitsProcessorList([EndOfTurn(end_id)]))`:
+
+```python
+import torch
+from transformers import LogitsProcessor, LogitsProcessorList
+class EndOfTurn(LogitsProcessor):
+    def __init__(self, end_id, threshold=0.02):
+        self.end_id, self.threshold = end_id, threshold
+    def __call__(self, input_ids, scores):
+        collapsed = torch.softmax(scores.float(), dim=-1).max(dim=-1).values < self.threshold
+        if collapsed.any():
+            scores[collapsed] = torch.finfo(scores.dtype).min
+            scores[collapsed, self.end_id] = 0
+        return scores
+end_id = tok.convert_tokens_to_ids("<|im_end|>")
+```
+
+The LoRA adapter (apply it to the CPT checkpoint, not to the original base model) is in the `adapter/` folder.
+
 ## Training
 
 {training}
